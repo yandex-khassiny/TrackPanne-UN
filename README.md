@@ -1,6 +1,6 @@
 # TrackPanne-UN - Système de gestion et de suivi des pannes
 
-Application web collaborative développée avec **Django / Django REST Framework** (Backend) et **React.js** (Frontend), compatible **Windows**, **Ubuntu** et **Kali Linux**.
+Application web collaborative développée avec **Django / Django REST Framework** (Backend) et **React.js** (Frontend), .
 
 ---
 
