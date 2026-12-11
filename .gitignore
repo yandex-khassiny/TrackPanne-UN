@@ -1,0 +1,15 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+media/
+node_modules/
+dist/
+build/
+.env.local
+.env.*.local
+.DS_Store
+.vscode/
+.idea/
