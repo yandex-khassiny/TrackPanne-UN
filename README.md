@@ -62,16 +62,19 @@ pip install -r requirements.txt
 ```
 > *Inclut notamment `Django`, `djangorestframework`, `django-cors-headers`, `pillow` (gestion des images) et `psycopg[binary]` (pilote PostgreSQL). Pensez à relancer cette commande après un `git pull` si `requirements.txt` évolue.*
 
-#### 5. Configurer PostgreSQL et le fichier `.env`
+#### 5. Configurer PostgreSQL et votre fichier `.env`
 
-Créez un utilisateur et une base PostgreSQL (exemple sous **Ubuntu / Kali Linux**) :
+**Créez d'abord un utilisateur et une base PostgreSQL sur votre ordinateur** (exemple sous **Ubuntu / Kali Linux**) :
 ```bash
 sudo -u postgres psql -c "CREATE USER trackpanne_user WITH PASSWORD 'VOTRE_MOT_DE_PASSE' CREATEDB;"
 sudo -u postgres psql -c "CREATE DATABASE trackpanne_un OWNER trackpanne_user;"
 ```
 > *Sous **Windows**, créez le rôle et la base depuis **pgAdmin** ou **SQL Shell (psql)**.*
 
-Copiez ensuite `backend/.env.example` en `backend/.env` (non versionné, chargé automatiquement par `core/settings.py`) et renseignez vos identifiants :
+**Créez ensuite votre fichier de configuration personnel `backend/.env` :**
+Le fichier `.env` contient vos mots de passe et clés secrètes. Par sécurité, il n'est **pas envoyé sur GitHub** : chaque membre de l'équipe doit créer sa propre copie à partir du modèle `.env.example` fourni dans `backend/`.
+
+Copiez le modèle (choisissez **uniquement** la ligne qui correspond à votre système) :
 ```bash
 # Sur Linux (Ubuntu / Kali Linux) :
 cp .env.example .env
@@ -80,27 +83,38 @@ copy .env.example .env
 # Sur Windows (PowerShell) :
 Copy-Item .env.example .env
 ```
-> *Pour un test rapide sans PostgreSQL, vous pouvez définir `DB_ENGINE=sqlite3` dans `backend/.env`.*
+Ouvrez ensuite le fichier `backend/.env` créé et remplacez au minimum ces valeurs par les vôtres :
+- `DB_NAME=trackpanne_un` (le nom de votre base PostgreSQL)
+- `DB_USER=trackpanne_user` (le nom de votre utilisateur PostgreSQL)
+- `DB_PASSWORD=...` (le mot de passe que vous avez choisi juste avant)
+- `DJANGO_SECRET_KEY=...` (une longue phrase aléatoire pour la sécurité de Django)
+
+> *Note : `backend/.env` est lu automatiquement par Django au démarrage. Pour un test rapide sans installer PostgreSQL, vous pouvez remplacer `DB_ENGINE=postgresql` par `DB_ENGINE=sqlite3` dans ce fichier.*
 
 #### 6. Appliquer les migrations
+*Crée automatiquement toutes les tables du projet dans la base de données :*
 ```bash
 python manage.py migrate
 ```
 
-#### 7. Créer les utilisateurs / administrateur
+#### 7. Créer un compte administrateur
+*Crée votre compte d'accès à l'interface d'administration (l'identifiant demandé est votre adresse e-mail) :*
 ```bash
 python manage.py createsuperuser
 ```
-> *L'identifiant de connexion est l'adresse e-mail.*
 
 > *Une fois la commande personnalisée ajoutée au projet, vous pourrez également créer les utilisateurs par défaut avec :*
 ```bash
 python manage.py setup_default_users
 ```
 
-#### 8. Vérifier la configuration et lancer les tests
+#### 8. Vérifier que tout fonctionne *(optionnel)*
+*Ces commandes servent à contrôler qu'il n'y a pas d'erreur après une installation ou un `git pull` (elles ne sont pas obligatoires pour lancer le site) :*
 ```bash
+# Vérifie la configuration Django, les modèles et les URLs (sans modifier la base) :
 python manage.py check
+
+# Lance les tests automatisés des 3 modules sur une base temporaire :
 python manage.py test utilisateurs structure signalements
 ```
 
@@ -133,36 +147,7 @@ npm run dev
 ```
 *Interface accessible sur `http://localhost:5173/` (thèmes clair et sombre conformes à la charte graphique).*
 
-## III. Structure du projet
-
-```text
-TrackPanne-UN/
-├── AGENTS.md                 # Règles et contexte partagés (équipe & IA)
-├── README.md                 # Guide d'installation multi-OS
-├── docs/
-│   └── charte-graphique/     # Charte graphique UI/UX v2 (clair & sombre)
-├── backend/
-│   ├── core/                 # Configuration globale (settings.py, urls.py)
-│   ├── utilisateurs/         # Module 1 : comptes, profils, rôles, permissions
-│   ├── structure/            # Module 2 : structures, locaux, équipements
-│   ├── signalements/         # Module 3 : pannes, affectations, interventions, acquisitions
-│   ├── .env.example          # Modèle de configuration locale (à copier en .env)
-│   ├── manage.py
-│   └── requirements.txt
-└── frontend/
-    └── src/
-        ├── assets/           # Logo officiel et ressources graphiques
-        ├── pages/
-        │   ├── public/       # Pages publiques (HomePage)
-        │   ├── utilisateurs/ # Vues du Module 1
-        │   ├── structure/    # Vues du Module 2
-        │   └── signalements/ # Vues du Module 3
-        ├── index.css         # Variables CSS globales (charte graphique v2)
-        ├── App.jsx
-        └── main.jsx
-```
-
-## IV. Architecture des branches Git
+## III. Architecture des branches Git
 
 | Branche | Rôle |
 | :--- | :--- |

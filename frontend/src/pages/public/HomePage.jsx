@@ -1,33 +1,7 @@
 import { useState } from 'react'
 import logoTrackPanne from '../../assets/logo-trackpanne.jpg'
+import { useLanguage } from '../../context/useLanguage.js'
 import './HomePage.css'
-
-const FONCTIONNALITES = [
-  {
-    titre: 'Signalement centralisé',
-    description:
-      'Enregistrement structuré des pannes avec référence unique, localisation, équipement concerné, catégorie, niveau de priorité et photo.',
-    icone: 'alert',
-  },
-  {
-    titre: 'Suivi et traçabilité',
-    description:
-      'Conservation complète de l’historique des statuts, des affectations et des comptes rendus d’intervention depuis la déclaration jusqu’à la clôture.',
-    icone: 'clock',
-  },
-  {
-    titre: 'Inventaire des locaux et équipements',
-    description:
-      'Organisation hiérarchique des structures, référencement des locaux et gestion des équipements grâce à un code d’inventaire unique.',
-    icone: 'layers',
-  },
-  {
-    titre: 'Notifications et indicateurs',
-    description:
-      'Alertes automatiques à chaque évolution, suivi des demandes d’acquisition de matériel et tableaux de bord statistiques synthétiques.',
-    icone: 'chart',
-  },
-]
 
 function IconeSvg({ nom, size = 18 }) {
   const props = {
@@ -122,6 +96,7 @@ function IconeSvg({ nom, size = 18 }) {
 }
 
 function HomePage({ theme, onToggleTheme }) {
+  const { language, toggleLanguage, t } = useLanguage()
   const [messageInfo, setMessageInfo] = useState('')
   const [referenceRecherche, setReferenceRecherche] = useState('')
   const [contactForm, setContactForm] = useState({
@@ -135,23 +110,24 @@ function HomePage({ theme, onToggleTheme }) {
     setMessageInfo(texte)
   }
 
+  const handleToggleLanguage = () => {
+    setMessageInfo('')
+    toggleLanguage()
+  }
+
   const handleRecherche = (event) => {
     event.preventDefault()
     const ref = referenceRecherche.trim()
     if (!ref) {
-      notifier('Veuillez saisir une référence de signalement.')
+      notifier(t.consult.emptyRefMessage)
       return
     }
-    notifier(
-      `La consultation en direct de la référence « ${ref} » sera reliée à l'API REST Django (/api/signalements/pannes/).`
-    )
+    notifier(t.consult.connectedLaterMessage(ref))
   }
 
   const handleContactSubmit = (event) => {
     event.preventDefault()
-    notifier(
-      'Votre message a été préparé. L’envoi vers le backend sera connecté lors de la prochaine étape.'
-    )
+    notifier(t.contact.submittedMessage)
     setContactForm({ nom: '', email: '', objet: '', message: '' })
   }
 
@@ -159,45 +135,50 @@ function HomePage({ theme, onToggleTheme }) {
     <div className="home-shell">
       <header className="home-header">
         <div className="container home-header__inner">
-          <a href="#accueil" className="home-brand" aria-label="Accueil TrackPanne-UN">
+          <a href="#accueil" className="home-brand" aria-label={t.brand.homeAria}>
             <span className="home-brand__logo-wrap">
               <img
                 src={logoTrackPanne}
-                alt="TrackPanne-UN — Suivez l'évolution de vos pannes"
+                alt={t.brand.logoAlt}
                 className="home-brand__logo"
               />
             </span>
           </a>
 
-          <nav className="home-nav" aria-label="Navigation principale">
+          <nav className="home-nav" aria-label={t.nav.ariaLabel}>
             <a href="#a-propos" className="home-nav__link">
-              À propos
+              {t.nav.about}
             </a>
             <a href="#consultez" className="home-nav__link">
-              Consultez
+              {t.nav.consult}
             </a>
             <a href="#contact" className="home-nav__link">
-              Contactez-nous
+              {t.nav.contact}
             </a>
             <button
               type="button"
               className="btn btn-primary home-nav__cta"
-              onClick={() =>
-                notifier(
-                  "L'écran « Se connecter » sera relié à l'API d'authentification Django (/api/utilisateurs/)."
-                )
-              }
+              onClick={() => notifier(t.notifications.loginSoon)}
             >
-              Se connecter
+              {t.nav.login}
+            </button>
+            <button
+              type="button"
+              className="lang-toggle"
+              onClick={handleToggleLanguage}
+              aria-label={t.nav.langToggleAria}
+              title={t.nav.langToggleTitle}
+            >
+              {language === 'fr' ? 'EN' : 'FR'}
             </button>
             <button
               type="button"
               className="theme-toggle"
               onClick={onToggleTheme}
               aria-label={
-                theme === 'dark' ? 'Passer au mode clair' : 'Passer au mode sombre'
+                theme === 'dark' ? t.nav.switchToLight : t.nav.switchToDark
               }
-              title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
+              title={theme === 'dark' ? t.nav.lightTitle : t.nav.darkTitle}
             >
               <IconeSvg nom={theme === 'dark' ? 'sun' : 'moon'} size={18} />
             </button>
@@ -210,35 +191,41 @@ function HomePage({ theme, onToggleTheme }) {
           <div className="container hero-single">
             <div className="hero-eyebrow">
               <span className="hero-eyebrow__dot" aria-hidden="true" />
-              Université de Ngaoundéré • Maintenance &amp; Infrastructures
+              {t.hero.eyebrow}
             </div>
 
             <h1 className="hero-title">
-              Suivez <span>l&apos;évolution de vos pannes</span> en toute simplicité.
+              {t.hero.titleBefore}
+              <span>{t.hero.titleHighlight}</span>
+              {t.hero.titleAfter}
             </h1>
 
-            <p className="hero-subtitle">
-              TrackPanne-UN est une plateforme numérique centralisée pour signaler,
-              suivre, documenter et clôturer les pannes des équipements universitaires
-              avec une traçabilité complète.
-            </p>
+            <p className="hero-subtitle">{t.hero.subtitle}</p>
 
             <div className="hero-actions">
               <a href="#consultez" className="btn btn-primary">
-                Consultez
+                {t.hero.primaryCta}
                 <IconeSvg nom="arrow" size={16} />
               </a>
               <a href="#a-propos" className="btn btn-secondary">
-                À propos
+                {t.hero.secondaryCta}
               </a>
             </div>
 
-            <div className="hero-statuses" aria-label="Statuts suivis">
-              <span className="hero-statuses__label">Cycle de vie :</span>
-              <span className="status-badge status-badge--pending">En attente</span>
-              <span className="status-badge status-badge--progress">En cours</span>
-              <span className="status-badge status-badge--resolved">Résolue</span>
-              <span className="status-badge status-badge--rejected">En arrêt / Rejetée</span>
+            <div className="hero-statuses" aria-label={t.statuses.ariaLabel}>
+              <span className="hero-statuses__label">{t.statuses.label}</span>
+              <span className="status-badge status-badge--pending">
+                {t.statuses.pending}
+              </span>
+              <span className="status-badge status-badge--progress">
+                {t.statuses.inProgress}
+              </span>
+              <span className="status-badge status-badge--resolved">
+                {t.statuses.resolved}
+              </span>
+              <span className="status-badge status-badge--rejected">
+                {t.statuses.stoppedOrRejected}
+              </span>
             </div>
           </div>
         </section>
@@ -246,17 +233,12 @@ function HomePage({ theme, onToggleTheme }) {
         <section id="a-propos" className="section-block">
           <div className="container">
             <div className="section-header">
-              <h2 className="section-title">À propos</h2>
-              <p className="section-desc">
-                TrackPanne-UN est une plateforme dédiée au signalement, à la gestion et au
-                suivi numérique des pannes des équipements universitaires. Elle remplace
-                les procédures informelles par un circuit centralisé allant de la
-                déclaration initiale jusqu&apos;à la résolution et la clôture.
-              </p>
+              <h2 className="section-title">{t.about.title}</h2>
+              <p className="section-desc">{t.about.description}</p>
             </div>
 
             <div className="features-grid">
-              {FONCTIONNALITES.map((item) => (
+              {t.about.features.map((item) => (
                 <article key={item.titre} className="card feature-card">
                   <div className="feature-card__icon">
                     <IconeSvg nom={item.icone} size={20} />
@@ -273,17 +255,13 @@ function HomePage({ theme, onToggleTheme }) {
           <div className="container">
             <div className="card consult-card">
               <div className="consult-card__content">
-                <h2 className="section-title">Consultez</h2>
-                <p className="section-desc">
-                  Accédez à l&apos;état d&apos;avancement d&apos;un signalement à partir de
-                  sa référence unique, consultez l&apos;historique des changements de statut
-                  et suivez la résolution des incidents.
-                </p>
+                <h2 className="section-title">{t.consult.title}</h2>
+                <p className="section-desc">{t.consult.description}</p>
               </div>
 
               <form className="consult-form" onSubmit={handleRecherche}>
                 <label htmlFor="reference-panne" className="sr-only">
-                  Référence du signalement
+                  {t.consult.inputLabel}
                 </label>
                 <div className="consult-input-wrap">
                   <IconeSvg nom="search" size={16} />
@@ -291,13 +269,13 @@ function HomePage({ theme, onToggleTheme }) {
                     id="reference-panne"
                     type="text"
                     className="form-input consult-input"
-                    placeholder="Saisir la référence du signalement"
+                    placeholder={t.consult.placeholder}
                     value={referenceRecherche}
                     onChange={(event) => setReferenceRecherche(event.target.value)}
                   />
                 </div>
                 <button type="submit" className="btn btn-primary">
-                  Rechercher
+                  {t.consult.submit}
                 </button>
               </form>
             </div>
@@ -307,12 +285,8 @@ function HomePage({ theme, onToggleTheme }) {
         <section id="contact" className="section-block">
           <div className="container">
             <div className="section-header">
-              <h2 className="section-title">Contactez-nous</h2>
-              <p className="section-desc">
-                Pour toute question relative au fonctionnement de la plateforme ou à une
-                demande d&apos;assistance, transmettez un message via le formulaire
-                ci-dessous.
-              </p>
+              <h2 className="section-title">{t.contact.title}</h2>
+              <p className="section-desc">{t.contact.description}</p>
             </div>
 
             <div className="contact-wrapper">
@@ -321,11 +295,8 @@ function HomePage({ theme, onToggleTheme }) {
                   <IconeSvg nom="map" size={18} />
                 </span>
                 <div>
-                  <h3 className="contact-info__title">Université de Ngaoundéré</h3>
-                  <p className="contact-info__text">
-                    TrackPanne-UN — Gestion et suivi des pannes des équipements
-                    universitaires.
-                  </p>
+                  <h3 className="contact-info__title">{t.contact.locationTitle}</h3>
+                  <p className="contact-info__text">{t.contact.locationText}</p>
                 </div>
               </div>
 
@@ -333,14 +304,14 @@ function HomePage({ theme, onToggleTheme }) {
                 <div className="contact-form__row">
                   <div className="form-group">
                     <label htmlFor="contact-nom" className="form-label">
-                      Nom complet
+                      {t.contact.nameLabel}
                     </label>
                     <input
                       id="contact-nom"
                       type="text"
                       required
                       className="form-input"
-                      placeholder="Votre nom"
+                      placeholder={t.contact.namePlaceholder}
                       value={contactForm.nom}
                       onChange={(event) =>
                         setContactForm((prev) => ({ ...prev, nom: event.target.value }))
@@ -349,14 +320,14 @@ function HomePage({ theme, onToggleTheme }) {
                   </div>
                   <div className="form-group">
                     <label htmlFor="contact-email" className="form-label">
-                      Adresse e-mail
+                      {t.contact.emailLabel}
                     </label>
                     <input
                       id="contact-email"
                       type="email"
                       required
                       className="form-input"
-                      placeholder="Votre adresse e-mail"
+                      placeholder={t.contact.emailPlaceholder}
                       value={contactForm.email}
                       onChange={(event) =>
                         setContactForm((prev) => ({ ...prev, email: event.target.value }))
@@ -367,14 +338,14 @@ function HomePage({ theme, onToggleTheme }) {
 
                 <div className="form-group">
                   <label htmlFor="contact-objet" className="form-label">
-                    Objet
+                    {t.contact.subjectLabel}
                   </label>
                   <input
                     id="contact-objet"
                     type="text"
                     required
                     className="form-input"
-                    placeholder="Objet de votre message"
+                    placeholder={t.contact.subjectPlaceholder}
                     value={contactForm.objet}
                     onChange={(event) =>
                       setContactForm((prev) => ({ ...prev, objet: event.target.value }))
@@ -384,14 +355,14 @@ function HomePage({ theme, onToggleTheme }) {
 
                 <div className="form-group">
                   <label htmlFor="contact-message" className="form-label">
-                    Message
+                    {t.contact.messageLabel}
                   </label>
                   <textarea
                     id="contact-message"
                     rows={4}
                     required
                     className="form-input form-textarea"
-                    placeholder="Décrivez votre besoin ou votre question…"
+                    placeholder={t.contact.messagePlaceholder}
                     value={contactForm.message}
                     onChange={(event) =>
                       setContactForm((prev) => ({ ...prev, message: event.target.value }))
@@ -401,7 +372,7 @@ function HomePage({ theme, onToggleTheme }) {
 
                 <div className="contact-form__actions">
                   <button type="submit" className="btn btn-primary">
-                    Envoyer le message
+                    {t.contact.submit}
                     <IconeSvg nom="arrow" size={16} />
                   </button>
                 </div>
@@ -414,23 +385,18 @@ function HomePage({ theme, onToggleTheme }) {
       <footer className="home-footer">
         <div className="container home-footer__inner">
           <div>
-            <strong>TrackPanne-UN</strong> — Université de Ngaoundéré • « Suivez
-            l&apos;évolution de vos pannes »
+            <strong>{t.brand.name}</strong> — {t.brand.university} • « {t.brand.slogan} »
           </div>
           <div className="home-footer__links">
-            <a href="#a-propos">À propos</a>
-            <a href="#consultez">Consultez</a>
-            <a href="#contact">Contactez-nous</a>
+            <a href="#a-propos">{t.nav.about}</a>
+            <a href="#consultez">{t.nav.consult}</a>
+            <a href="#contact">{t.nav.contact}</a>
             <button
               type="button"
               className="footer-link-btn"
-              onClick={() =>
-                notifier(
-                  "L'écran « Se connecter » sera relié à l'API d'authentification Django (/api/utilisateurs/)."
-                )
-              }
+              onClick={() => notifier(t.notifications.loginSoon)}
             >
-              Se connecter
+              {t.nav.login}
             </button>
           </div>
         </div>
@@ -443,7 +409,7 @@ function HomePage({ theme, onToggleTheme }) {
             type="button"
             className="info-toast__close"
             onClick={() => setMessageInfo('')}
-            aria-label="Fermer la notification"
+            aria-label={t.notifications.closeAria}
           >
             ×
           </button>
