@@ -97,15 +97,20 @@ Ouvrez ensuite le fichier `backend/.env` créé et remplacez au minimum ces vale
 python manage.py migrate
 ```
 
-#### 7. Créer un compte administrateur
+#### 7. Créer un compte administrateur et initialiser les référentiels
 *Crée votre compte d'accès à l'interface d'administration (l'identifiant demandé est votre adresse e-mail) :*
 ```bash
 python manage.py createsuperuser
 ```
 
-> *Une fois la commande personnalisée ajoutée au projet, vous pourrez également créer les utilisateurs par défaut avec :*
+*Initialise les 8 rôles, 3 types de structures et 4 catégories de pannes par défaut (sans créer de mot de passe en dur) :*
 ```bash
 python manage.py setup_default_users
+```
+
+*En développement local uniquement (`DEBUG=True`), vous pouvez aussi créer des structures, équipements, signalements et comptes de démonstration :*
+```bash
+python manage.py seed_demo --password VOTRE_MOT_DE_PASSE_LOCAL
 ```
 
 #### 8. Vérifier que tout fonctionne *(optionnel)*
@@ -137,6 +142,7 @@ cd frontend
 ```
 
 #### 2. Installer les dépendances
+*À relancer après un `git pull` si `package.json` évolue (inclut notamment `axios` et `react-router-dom`) :*
 ```bash
 npm install
 ```

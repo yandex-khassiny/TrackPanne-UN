@@ -2,7 +2,8 @@
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
+from django.db.models import Q
 from django.utils import timezone
 
 
@@ -96,7 +97,7 @@ class Structure(models.Model):
 
 
 class AffectationStructure(models.Model):
-    """Association historisée entre un utilisateur et une structure."""
+    """Association historisée et indépendante entre un utilisateur et une structure."""
 
     class StatutAffectation(models.TextChoices):
         ACTIVE = 'active', 'Active'
@@ -121,11 +122,33 @@ class AffectationStructure(models.Model):
         choices=StatutAffectation.choices,
         default=StatutAffectation.ACTIVE,
     )
+    cree_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='affectations_creees',
+    )
+    cloture_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='affectations_cloturees',
+    )
+    motif_retrait = models.TextField(blank=True)
 
     class Meta:
         verbose_name = 'Affectation à une structure'
         verbose_name_plural = 'Affectations aux structures'
         ordering = ['-date_debut']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['utilisateur', 'structure', 'fonction'],
+                condition=Q(statut='active'),
+                name='unique_affectation_active_identique',
+            ),
+        ]
         indexes = [
             models.Index(fields=['utilisateur', 'statut']),
             models.Index(fields=['structure', 'statut']),
@@ -134,12 +157,54 @@ class AffectationStructure(models.Model):
     def __str__(self):
         return f'{self.utilisateur.email} - {self.fonction} ({self.structure.nom})'
 
+    def est_valide(self):
+        """Indique si l'affectation est active et non expirée."""
+        if self.statut != self.StatutAffectation.ACTIVE:
+            return False
+        if self.date_fin and self.date_fin <= timezone.now():
+            return False
+        return True
+
     def clean(self):
         """Valide la cohérence chronologique de l'affectation."""
         if self.date_fin and self.date_debut and self.date_fin < self.date_debut:
             raise ValidationError(
                 'La date de fin ne peut pas être antérieure à la date de début.'
             )
+
+    def cloturer(self, auteur, motif='', date_fin=None):
+        """Clôture logiquement cette affectation et révoque ses rôles sans toucher au compte."""
+        from utilisateurs.models import AttributionRole, JournalAudit
+
+        date_cloture = date_fin or timezone.now()
+        with transaction.atomic():
+            self.statut = self.StatutAffectation.TERMINEE
+            self.date_fin = date_cloture
+            self.cloture_par = auteur
+            self.motif_retrait = motif
+            self.save(
+                update_fields=['statut', 'date_fin', 'cloture_par', 'motif_retrait']
+            )
+            nb_roles_revoques = self.attributions_roles.filter(
+                statut=AttributionRole.StatutAttribution.ACTIF
+            ).update(
+                statut=AttributionRole.StatutAttribution.REVOQUE,
+                date_fin=date_cloture,
+            )
+            JournalAudit.objects.create(
+                acteur=auteur,
+                action='cloture_affectation',
+                cible_type='AffectationStructure',
+                cible_id=str(self.pk),
+                structure_id=self.structure_id,
+                details={
+                    'utilisateur_id': self.utilisateur_id,
+                    'fonction': self.fonction,
+                    'motif_retrait': motif,
+                    'roles_revoques': nb_roles_revoques,
+                },
+            )
+        return nb_roles_revoques
 
 
 class Local(models.Model):

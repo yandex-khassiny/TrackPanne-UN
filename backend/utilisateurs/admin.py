@@ -7,6 +7,7 @@ from .models import (
     AttributionRole,
     Enseignant,
     Etudiant,
+    JournalAudit,
     PersonnelAdministratif,
     Role,
     Technicien,
@@ -68,12 +69,26 @@ class TechnicienAdmin(admin.ModelAdmin):
 
 @admin.register(Role)
 class RoleAdmin(admin.ModelAdmin):
-    list_display = ('code', 'libelle')
+    list_display = ('code', 'libelle', 'est_global')
     search_fields = ('code', 'libelle')
 
 
 @admin.register(AttributionRole)
 class AttributionRoleAdmin(admin.ModelAdmin):
-    list_display = ('utilisateur', 'role', 'statut', 'date_attribution', 'date_fin')
+    list_display = ('utilisateur', 'role', 'affectation_structure', 'statut', 'date_attribution', 'date_fin')
     list_filter = ('statut', 'role')
     search_fields = ('utilisateur__email', 'utilisateur__nom', 'role__libelle')
+
+
+@admin.register(JournalAudit)
+class JournalAuditAdmin(admin.ModelAdmin):
+    list_display = ('date_action', 'acteur', 'action', 'cible_type', 'cible_id', 'structure_id')
+    list_filter = ('action', 'cible_type')
+    search_fields = ('action', 'cible_id', 'acteur__email')
+    readonly_fields = ('date_action', 'acteur', 'action', 'cible_type', 'cible_id', 'structure_id', 'details')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

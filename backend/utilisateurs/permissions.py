@@ -1,4 +1,4 @@
-"""Permissions DRF basées sur le statut du compte et les rôles actifs."""
+"""Permissions DRF basées sur le statut du compte, les rôles actifs et le contexte."""
 
 from rest_framework.permissions import BasePermission
 
@@ -21,7 +21,7 @@ class EstCompteActif(BasePermission):
 
 
 def creer_permission_roles(*codes_roles):
-    """Fabrique une classe de permission vérifiant qu'un utilisateur possède l'un des rôles."""
+    """Fabrique une classe de permission vérifiant qu'un utilisateur possède l'un des rôles valides."""
 
     class PermissionParRole(EstCompteActif):
         def has_permission(self, request, view):

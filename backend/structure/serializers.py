@@ -20,33 +20,78 @@ class TypeStructureSerializer(serializers.ModelSerializer):
 
 
 class StructureSerializer(serializers.ModelSerializer):
+    type_structure_libelle = serializers.CharField(
+        source='type_structure.libelle', read_only=True
+    )
+
     class Meta:
         model = Structure
         fields = [
             'id',
             'nom',
             'type_structure',
+            'type_structure_libelle',
             'parent',
             'description',
             'statut',
             'date_creation',
             'date_modification',
         ]
-        read_only_fields = ['id', 'date_creation', 'date_modification']
+        read_only_fields = ['id', 'type_structure_libelle', 'date_creation', 'date_modification']
 
 
 class AffectationStructureSerializer(serializers.ModelSerializer):
+    utilisateur_email = serializers.CharField(source='utilisateur.email', read_only=True)
+    utilisateur_nom = serializers.SerializerMethodField()
+    structure_nom = serializers.CharField(source='structure.nom', read_only=True)
+    roles_associes = serializers.SerializerMethodField()
+
     class Meta:
         model = AffectationStructure
         fields = [
             'id',
             'utilisateur',
+            'utilisateur_email',
+            'utilisateur_nom',
             'structure',
+            'structure_nom',
             'fonction',
             'date_debut',
             'date_fin',
             'statut',
+            'cree_par',
+            'cloture_par',
+            'motif_retrait',
+            'roles_associes',
         ]
+        read_only_fields = [
+            'id',
+            'utilisateur_email',
+            'utilisateur_nom',
+            'structure_nom',
+            'cree_par',
+            'cloture_par',
+            'roles_associes',
+        ]
+
+    def get_utilisateur_nom(self, obj):
+        return f'{obj.utilisateur.prenom} {obj.utilisateur.nom}'.strip()
+
+    def get_roles_associes(self, obj):
+        return [
+            {
+                'id': attr.pk,
+                'code': attr.role.code,
+                'libelle': attr.role.libelle,
+                'statut': attr.statut,
+            }
+            for attr in obj.attributions_roles.select_related('role').all()
+        ]
+
+
+class ClotureAffectationSerializer(serializers.Serializer):
+    motif_retrait = serializers.CharField(required=False, allow_blank=True, default='')
+    date_fin = serializers.DateTimeField(required=False, allow_null=True)
 
 
 class LocalSerializer(serializers.ModelSerializer):

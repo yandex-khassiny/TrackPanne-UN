@@ -28,7 +28,16 @@ class StructureAdmin(admin.ModelAdmin):
 
 @admin.register(AffectationStructure)
 class AffectationStructureAdmin(admin.ModelAdmin):
-    list_display = ('utilisateur', 'structure', 'fonction', 'statut', 'date_debut', 'date_fin')
+    list_display = (
+        'utilisateur',
+        'structure',
+        'fonction',
+        'statut',
+        'date_debut',
+        'date_fin',
+        'cree_par',
+        'cloture_par',
+    )
     list_filter = ('statut', 'structure')
     search_fields = ('utilisateur__email', 'utilisateur__nom', 'fonction', 'structure__nom')
 

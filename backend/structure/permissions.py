@@ -2,19 +2,15 @@
 
 from utilisateurs.models import Role
 from utilisateurs.permissions import EstCompteActif
+from utilisateurs.services import (
+    est_admin_global,
+    get_structures_autorisees_ids as _get_structures_autorisees_ids,
+)
 
 
-def get_structures_autorisees_ids(utilisateur):
-    """Retourne les IDs des structures (et sous-structures) gérées par l'utilisateur."""
-    if utilisateur.is_superuser or utilisateur.has_role(Role.CodeRole.ADMINISTRATEUR):
-        return None  # None signifie accès global
-    ids = set()
-    affectations = utilisateur.affectations_structures.select_related('structure').filter(
-        statut='active'
-    )
-    for affectation in affectations:
-        ids.update(affectation.structure.get_descendants_ids())
-    return ids
+def get_structures_autorisees_ids(utilisateur, role_code=None):
+    """Retourne None (accès global) ou les IDs de structures actives et non expirées."""
+    return _get_structures_autorisees_ids(utilisateur, role_code=role_code)
 
 
 class LectureAuthentifieeEcritureResponsable(EstCompteActif):
@@ -25,12 +21,11 @@ class LectureAuthentifieeEcritureResponsable(EstCompteActif):
             return False
         if request.method in ('GET', 'HEAD', 'OPTIONS'):
             return True
-        if request.user.is_superuser:
+        if est_admin_global(request.user):
             return True
         return any(
             request.user.has_role(code)
             for code in (
-                Role.CodeRole.ADMINISTRATEUR,
                 Role.CodeRole.CHEF_ETABLISSEMENT,
                 Role.CodeRole.CHEF_DEPARTEMENT,
                 Role.CodeRole.CHEF_SERVICE_ADMINISTRATIF,

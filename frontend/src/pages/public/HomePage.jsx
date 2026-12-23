@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import logoTrackPanne from '../../assets/logo-trackpanne.jpg'
+import { Link } from 'react-router-dom'
+import logoTrackPanne from '../../assets/logo-trackpannes.png'
 import { useLanguage } from '../../context/useLanguage.js'
 import './HomePage.css'
 
@@ -155,13 +156,9 @@ function HomePage({ theme, onToggleTheme }) {
             <a href="#contact" className="home-nav__link">
               {t.nav.contact}
             </a>
-            <button
-              type="button"
-              className="btn btn-primary home-nav__cta"
-              onClick={() => notifier(t.notifications.loginSoon)}
-            >
+            <Link to="/login" className="btn btn-primary home-nav__cta">
               {t.nav.login}
-            </button>
+            </Link>
             <button
               type="button"
               className="lang-toggle"
@@ -391,13 +388,9 @@ function HomePage({ theme, onToggleTheme }) {
             <a href="#a-propos">{t.nav.about}</a>
             <a href="#consultez">{t.nav.consult}</a>
             <a href="#contact">{t.nav.contact}</a>
-            <button
-              type="button"
-              className="footer-link-btn"
-              onClick={() => notifier(t.notifications.loginSoon)}
-            >
+            <Link to="/login" className="footer-link-btn">
               {t.nav.login}
-            </button>
+            </Link>
           </div>
         </div>
       </footer>
